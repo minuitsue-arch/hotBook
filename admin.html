@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-tw">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>館員管理系統｜推薦替代書目</title>
+    <!-- 引入 Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0066cc;
+            --primary-hover: #0052a3;
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border-color: #e1e8ed;
+            --success-color: #10b981;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .admin-panel {
+            max-width: 800px;
+            margin: 20px auto;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+            transition: all 0.3s ease;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-weight: 700;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            background: rgba(0, 102, 204, 0.05);
+            color: var(--primary-color);
+            padding: 10px 15px;
+            margin: 30px 0 20px;
+            border-left: 4px solid var(--primary-color);
+            font-weight: 700;
+            border-radius: 0 6px 6px 0;
+            font-size: 1.1em;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-item {
+            background: #fafafa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: auto 1fr 1fr 1fr;
+            gap: 15px;
+            align-items: center;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-item:hover {
+            border-color: #b3d4ff;
+            box-shadow: 0 2px 8px rgba(0, 102, 204, 0.05);
+        }
+
+        .input-item span {
+            font-weight: 700;
+            color: var(--primary-color);
+            background: rgba(0, 102, 204, 0.1);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 30px;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .submit-btn:active {
+            transform: translateY(2px);
+        }
+
+        @media (max-width: 768px) {
+            .admin-panel {
+                padding: 20px;
+            }
+
+            .input-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                position: relative;
+                padding-top: 40px;
+            }
+
+            .input-item span {
+                position: absolute;
+                top: 10px;
+                left: 10px;
+            }
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: var(--success-color);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            transform: translateX(120%);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="toast-container" id="toast-container"></div>
+    <div class="admin-panel">
+        <h2>館員後台管理系統</h2>
+
+        <div class="section-title">1. 熱門暢銷書 (大圖)</div>
+        <div class="input-group">
+            <input type="text" id="main-img" placeholder="大圖圖片網址 (URL)">
+            <input type="text" id="main-link" placeholder="大圖跳轉連結 (URL)">
+            <input type="text" id="main-desc" placeholder="大圖描述文字">
+        </div>
+
+        <div class="section-title">2. 推薦替代書目 (10組小圖)</div>
+        <div id="sub-inputs-container">
+            <div class="input-item">
+                <span>1.</span>
+                <input type="text" id="sub-img-1" placeholder="推薦圖網址 1">
+                <input type="text" id="sub-link-1" placeholder="推薦書籍連結 1">
+                <input type="text" id="sub-text-1" placeholder="書名 1">
+            </div>
+            <div class="input-item">
+                <span>2.</span>
+                <input type="text" id="sub-img-2" placeholder="推薦圖網址 2">
+                <input type="text" id="sub-link-2" placeholder="推薦書籍連結 2">
+                <input type="text" id="sub-text-2" placeholder="書名 2">
+            </div>
+            <div class="input-item">
+                <span>3.</span>
+                <input type="text" id="sub-img-3" placeholder="推薦圖網址 3">
+                <input type="text" id="sub-link-3" placeholder="推薦書籍連結 3">
+                <input type="text" id="sub-text-3" placeholder="書名 3">
+            </div>
+            <div class="input-item">
+                <span>4.</span>
+                <input type="text" id="sub-img-4" placeholder="推薦圖網址 4">
+                <input type="text" id="sub-link-4" placeholder="推薦書籍連結 4">
+                <input type="text" id="sub-text-4" placeholder="書名 4">
+            </div>
+            <div class="input-item">
+                <span>5.</span>
+                <input type="text" id="sub-img-5" placeholder="推薦圖網址 5">
+                <input type="text" id="sub-link-5" placeholder="推薦書籍連結 5">
+                <input type="text" id="sub-text-5" placeholder="書名 5">
+            </div>
+            <div class="input-item">
+                <span>6.</span>
+                <input type="text" id="sub-img-6" placeholder="推薦圖網址 6">
+                <input type="text" id="sub-link-6" placeholder="推薦書籍連結 6">
+                <input type="text" id="sub-text-6" placeholder="書名 6">
+            </div>
+            <div class="input-item">
+                <span>7.</span>
+                <input type="text" id="sub-img-7" placeholder="推薦圖網址 7">
+                <input type="text" id="sub-link-7" placeholder="推薦書籍連結 7">
+                <input type="text" id="sub-text-7" placeholder="書名 7">
+            </div>
+            <div class="input-item">
+                <span>8.</span>
+                <input type="text" id="sub-img-8" placeholder="推薦圖網址 8">
+                <input type="text" id="sub-link-8" placeholder="推薦書籍連結 8">
+                <input type="text" id="sub-text-8" placeholder="書名 8">
+            </div>
+            <div class="input-item">
+                <span>9.</span>
+                <input type="text" id="sub-img-9" placeholder="推薦圖網址 9">
+                <input type="text" id="sub-link-9" placeholder="推薦書籍連結 9">
+                <input type="text" id="sub-text-9" placeholder="書名 9">
+            </div>
+            <div class="input-item">
+                <span>10.</span>
+                <input type="text" id="sub-img-10" placeholder="推薦圖網址 10">
+                <input type="text" id="sub-link-10" placeholder="推薦書籍連結 10">
+                <input type="text" id="sub-text-10" placeholder="書名 10">
+            </div>
+            <div class="input-item">
+                <span>11.</span>
+                <input type="text" id="sub-img-11" placeholder="推薦圖網址 11">
+                <input type="text" id="sub-link-11" placeholder="推薦書籍連結 11">
+                <input type="text" id="sub-text-11" placeholder="書名 11">
+            </div>
+            <div class="input-item">
+                <span>12.</span>
+                <input type="text" id="sub-img-12" placeholder="推薦圖網址 12">
+                <input type="text" id="sub-link-12" placeholder="推薦書籍連結 12">
+                <input type="text" id="sub-text-12" placeholder="書名 12">
+            </div>
+        </div>
+
+        <button class="submit-btn" onclick="saveData()">儲存並發佈</button>
+    </div>
+
+    <script>
+        // 儲存資料的函式
+        function saveData() {
+            // 1. 先抓取大圖部分的資料
+            const data = {
+                main: {
+                    img: document.getElementById('main-img').value,
+                    link: document.getElementById('main-link').value,
+                    desc: document.getElementById('main-desc').value
+                },
+                subs: []
+            };
+
+            // 2. 自動偵測目前畫面上有多少個「推薦書目」的輸入組
+            // 我們抓取所有帶有 "input-item" 類別的元素數量
+            const totalItems = document.querySelectorAll('.input-item').length;
+
+            // 3. 根據偵測到的數量跑迴圈
+            for (let i = 1; i <= totalItems; i++) {
+                // 確保畫面上真的有這些 ID 才抓取，避免出錯
+                const imgEl = document.getElementById(`sub-img-${i}`);
+                const linkEl = document.getElementById(`sub-link-${i}`);
+                const textEl = document.getElementById(`sub-text-${i}`);
+
+                if (imgEl && linkEl && textEl) {
+                    data.subs.push({
+                        img: imgEl.value,
+                        link: linkEl.value,
+                        text: textEl.value
+                    });
+                }
+            }
+
+            // 4. 轉成字串存入 localStorage
+            localStorage.setItem('bookData', JSON.stringify(data));
+            alert('發佈成功！前台頁面已同步更新。');
+        }
+
+        // 網頁載入時，自動讀回上次儲存的資料（方便館員修改）
+        window.onload = function () {
+            const rawData = localStorage.getItem('bookData');
+            if (!rawData) return;
+
+            try {
+                const data = JSON.parse(rawData);
+
+                // 填回大圖資料
+                if (data.main) {
+                    document.getElementById('main-img').value = data.main.img || '';
+                    document.getElementById('main-link').value = data.main.link || '';
+                    document.getElementById('main-desc').value = data.main.desc || '';
+                }
+
+                // 填回推薦書目資料
+                if (data.subs && Array.isArray(data.subs)) {
+                    data.subs.forEach((item, index) => {
+                        const i = index + 1; // ID 是從 1 開始編號
+                        const imgEl = document.getElementById(`sub-img-${i}`);
+                        const linkEl = document.getElementById(`sub-link-${i}`);
+                        const textEl = document.getElementById(`sub-text-${i}`);
+
+                        if (imgEl) imgEl.value = item.img || '';
+                        if (linkEl) linkEl.value = item.link || '';
+                        if (textEl) textEl.value = item.text || '';
+                    });
+                }
+            } catch (e) {
+                console.error("讀取存檔失敗：", e);
+            }
+        };
+    </script>
+</body>
+
+</html>
